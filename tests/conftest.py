@@ -37,7 +37,11 @@ def thermia():
     client.data[ATTR_STATUS] = "Heat"
     client.model = "Diplomat Inverter"
     client.firmware = "1.2.3"
-    client.async_update = AsyncMock(side_effect=lambda **kwargs: dict(client.data))
+
+    async def read(only_registers):
+        return {key: client.data[key] for key in only_registers if key in client.data}
+
+    client.async_update = AsyncMock(side_effect=read)
 
     async def write(register, value):
         client.data[register] = value

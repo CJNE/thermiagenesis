@@ -113,7 +113,11 @@ async def test_serialized_executor_io(hass, config_entry, thermia):
     assert threads and all(thread != main_thread for thread in threads)
 
 
-async def test_cancelled_io_keeps_lock(hass, config_entry, thermia):
+@pytest.mark.parametrize("cancellations", [1, 3])
+@pytest.mark.parametrize("write_fails", [False, True])
+async def test_cancelled_io_keeps_lock(
+    hass, config_entry, thermia, cancellations, write_fails
+):
     """Cancellation cannot release the connection while its thread still uses it."""
     coordinator = ThermiaGenesisDataUpdateCoordinator(hass, config_entry)
     started = asyncio.Event()
@@ -123,14 +127,18 @@ async def test_cancelled_io_keeps_lock(hass, config_entry, thermia):
     async def write(**kwargs):
         loop.call_soon_threadsafe(started.set)
         assert release.wait(5)
+        if write_fails:
+            raise ThermiaConnectionError("offline during cancellation")
 
     thermia.async_set.side_effect = write
     task = asyncio.create_task(coordinator.async_write({"coil_enable_heat": True}))
     try:
         await started.wait()
-        task.cancel()
-        await asyncio.sleep(0)
-        assert coordinator._lock.locked()
+        for _ in range(cancellations):
+            task.cancel()
+            await asyncio.sleep(0)
+            assert coordinator._lock.locked()
+            assert not task.done()
     finally:
         release.set()
     with pytest.raises(asyncio.CancelledError):

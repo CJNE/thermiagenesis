@@ -17,7 +17,9 @@ async def test_number_readback(hass, config_entry, thermia):
     await hass.async_block_till_done()
     registry = er.async_get(hass)
     key = "holding_comfort_wheel_setting"
-    entity_id = registry.async_get_entity_id("number", DOMAIN, f"thermiagenesis_{key}")
+    entity_id = registry.async_get_entity_id(
+        "number", DOMAIN, f"{config_entry.entry_id}_{key}"
+    )
     registry.async_update_entity(entity_id, disabled_by=None)
     await hass.config_entries.async_reload(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -39,7 +41,7 @@ async def test_hvac_mode(hass, config_entry, thermia, mode):
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     entity_id = er.async_get(hass).async_get_entity_id(
-        "climate", DOMAIN, "thermiagenesis_heat"
+        "climate", DOMAIN, f"{config_entry.entry_id}_heat"
     )
     await hass.services.async_call(
         "climate",
@@ -58,7 +60,7 @@ async def test_hot_water_range(hass, config_entry, thermia):
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     entity_id = er.async_get(hass).async_get_entity_id(
-        "climate", DOMAIN, "thermiagenesis_tap_water"
+        "climate", DOMAIN, f"{config_entry.entry_id}_tap_water"
     )
     thermia.async_update.reset_mock()
     await hass.services.async_call(

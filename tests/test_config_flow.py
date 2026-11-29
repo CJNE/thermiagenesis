@@ -29,6 +29,8 @@ async def test_user_flow(hass, thermia):
         assert result["type"] is FlowResultType.CREATE_ENTRY
         assert result["title"] == "192.0.2.1:502"
         assert result["data"] == MOCK_CONFIG
+        assert result["result"].unique_id == "192.0.2.1:502"
+        assert result["result"].version == 2
 
 
 @pytest.mark.parametrize(

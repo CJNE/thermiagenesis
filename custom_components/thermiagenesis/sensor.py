@@ -14,6 +14,7 @@ from .const import HEATPUMP_ATTRIBUTES
 from .const import HEATPUMP_SENSOR
 from .const import SENSOR_TYPES
 from .entity import ThermiaGenesisEntity
+from .migration import entity_unique_id
 
 
 async def async_setup_entry(hass, config_entry, async_add_entities):
@@ -58,7 +59,9 @@ class ThermiaHeatpumpSensor(ThermiaGenericSensor):
         super().__init__(
             coordinator, HEATPUMP_SENSOR, {ATTR_LABEL: "Heatpump"}, registers
         )
-        self._attr_unique_id = "thermiagenesis_heatpump"
+        self._attr_unique_id = entity_unique_id(
+            coordinator.config_entry.entry_id, "heatpump"
+        )
 
     @property
     def extra_state_attributes(self):

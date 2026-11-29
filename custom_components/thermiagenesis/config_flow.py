@@ -14,6 +14,7 @@ import voluptuous as vol
 
 from .api import async_call
 from .const import DOMAIN
+from .migration import connection_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,11 +22,20 @@ _LOGGER = logging.getLogger(__name__)
 class ThermiaGenesisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Validate and configure a heat pump."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
+            uid = connection_unique_id(user_input)
+            await self.async_set_unique_id(uid)
+            self._abort_if_unique_id_configured()
+            # Entries from the old flow may not yet have migrated or have a UID.
+            if any(
+                connection_unique_id(entry.data) == uid
+                for entry in self._async_current_entries()
+            ):
+                return self.async_abort(reason="already_configured")
             try:
                 thermia = ThermiaGenesis(
                     user_input[CONF_HOST],

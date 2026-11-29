@@ -47,6 +47,19 @@ do not expose port 502 to the internet. The upstream library does not
 report every possible Modbus write rejection; readback is not proof that
 a command was accepted.
 
+## Multiple heat pumps and upgrades
+
+Each configured pump has its own device and entity identities. Adding the
+same host and port again is rejected, even if a different model is selected.
+Without a device serial number, this check cannot recognize that a hostname
+and an IP address point to the same physical pump.
+
+Existing configurations migrate automatically. Their entity IDs, entity
+registry IDs, custom names, icons, disabled settings, areas and device IDs
+are retained; only the integration's internal unique IDs change. Device
+model information now reflects the selected pump instead of a fixed model.
+Existing duplicate configurations are not automatically removed.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development environment,

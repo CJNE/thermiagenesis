@@ -14,6 +14,11 @@ from custom_components.thermiagenesis.const import DOMAIN
     ("domain", "key", "value", "state"),
     [
         ("sensor", "input_outdoor_temperature", 12, "12"),
+        ("sensor", "input_outdoor_temperature", 200, "200"),
+        ("sensor", "input_room_temperature_sensor", 200, "unknown"),
+        ("sensor", "input_room_temperature_sensor", 21.5, "21.5"),
+        ("sensor", "input_room_temperature_sensor", -5, "-5"),
+        ("sensor", "input_room_temperature_sensor", None, "unknown"),
         ("binary_sensor", "dinput_alarm_active_class_a", True, "on"),
         ("number", "holding_comfort_wheel_setting", 22, "22"),
     ],

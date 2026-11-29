@@ -1,39 +1,49 @@
-"""Global fixtures for Thermia Genesis integration."""
+"""Fixtures with no connection to a real heat pump."""
+
+from unittest.mock import AsyncMock
+from unittest.mock import Mock
 from unittest.mock import patch
 
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
+from pythermiagenesis.const import REGISTERS
 
-pytest_plugins = "pytest_homeassistant_custom_component"
+from custom_components.thermiagenesis.const import ATTR_STATUS
+from custom_components.thermiagenesis.const import DOMAIN
+
+from .const import MOCK_CONFIG
+
+pytest_plugins = "pytest_homeassistant"
 
 
-# This fixture is used to prevent HomeAssistant from attempting to create and dismiss persistent
-# notifications. These calls would fail without this fixture since the persistent_notification
-# integration is never loaded during a test.
-@pytest.fixture(name="skip_notifications", autouse=True)
-def skip_notifications_fixture():
-    """Skip notification calls."""
-    with patch("homeassistant.components.persistent_notification.async_create"), patch(
-        "homeassistant.components.persistent_notification.async_dismiss"
+@pytest.fixture(autouse=True)
+def custom_integrations(enable_custom_integrations):
+    """Allow loading the integration under test."""
+
+
+@pytest.fixture
+def config_entry(hass):
+    """A configured inverter."""
+    entry = MockConfigEntry(domain=DOMAIN, data=MOCK_CONFIG)
+    entry.add_to_hass(hass)
+    return entry
+
+
+@pytest.fixture
+def thermia():
+    """Mock the library boundary for both setup and config validation."""
+    client = Mock()
+    client.data = dict.fromkeys(REGISTERS, 0)
+    client.data[ATTR_STATUS] = "Heat"
+    client.model = "Diplomat Inverter"
+    client.firmware = "1.2.3"
+    client.async_update = AsyncMock(side_effect=lambda **kwargs: dict(client.data))
+    client.async_set = AsyncMock()
+    with (
+        patch("custom_components.thermiagenesis.ThermiaGenesis", return_value=client),
+        patch(
+            "custom_components.thermiagenesis.config_flow.ThermiaGenesis",
+            return_value=client,
+        ),
     ):
-        yield
-
-
-# This fixture, when used, will result in calls to async_get_data to return None. To have the call
-# return a value, we would add the `return_value=<VALUE_TO_RETURN>` parameter to the patch call.
-@pytest.fixture(name="bypass_get_data")
-def bypass_get_data_fixture():
-    """Skip calls to get data from API."""
-    with patch("custom_components.thermiagenesis.ThermiaApiClient.async_get_data"):
-        yield
-
-
-# In this fixture, we are forcing calls to async_get_data to raise an Exception. This is useful
-# for exception handling.
-@pytest.fixture(name="error_on_get_data")
-def error_get_data_fixture():
-    """Simulate error when retrieving data from API."""
-    with patch(
-        "custom_components.thermiagenesis.ThermiaApiClient.async_get_data",
-        side_effect=Exception,
-    ):
-        yield
+        yield client

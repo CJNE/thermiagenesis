@@ -1,0 +1,30 @@
+name: Requirements
+
+on:
+  pull_request:
+    paths:
+      - custom_components/thermiagenesis/manifest.json
+      - requirements_dev.txt
+      - .github/workflows/requirements.yml
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare installed and manifest requirements
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("custom_components/thermiagenesis/manifest.json").read_text())
+          tested = Path("requirements_dev.txt").read_text().splitlines()
+          for requirement in manifest["requirements"]:
+              assert requirement in tested, f"{requirement} must also be pinned in requirements_dev.txt"
+          PY

@@ -1,7 +1,7 @@
 """Adds config flow for ThermiaGenesis heat pump."""
+
 import logging
 
-import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
 from homeassistant.const import CONF_PORT
@@ -10,6 +10,7 @@ from homeassistant.helpers.selector import selector
 from pythermiagenesis import ThermiaConnectionError
 from pythermiagenesis import ThermiaGenesis
 from pythermiagenesis.const import ATTR_COIL_ENABLE_HEAT
+import voluptuous as vol
 
 from .const import DOMAIN  # pylint:disable=unused-import
 

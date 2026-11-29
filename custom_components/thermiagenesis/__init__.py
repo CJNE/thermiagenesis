@@ -1,18 +1,19 @@
 """The ThermiaGenesis component."""
+
 import asyncio
-import logging
-import time
 from datetime import datetime
 from datetime import timedelta
+import logging
+import time
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.const import CONF_PORT
 from homeassistant.const import CONF_TYPE
-from homeassistant.helpers.typing import ConfigType
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pythermiagenesis import ThermiaGenesis
@@ -104,7 +105,7 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
                 f"{datetime.now()} Fetching heatpump data took {end_time - start_time} s"
             )
 
-        except (ConnectionError) as error:
+        except ConnectionError as error:
             raise UpdateFailed(error)
         return data
 
@@ -112,7 +113,7 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
         """Set data via library."""
         try:
             await self.thermia.async_set(register, value)
-        except (ConnectionError) as error:
+        except ConnectionError as error:
             raise UpdateFailed(error)
         return self.thermia.data
 

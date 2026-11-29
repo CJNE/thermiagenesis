@@ -1,4 +1,5 @@
-""" Thermia Genesis climate sensors."""
+"""Thermia Genesis climate sensors."""
+
 import logging
 
 from homeassistant.components.climate import ClimateEntity

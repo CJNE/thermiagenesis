@@ -38,7 +38,11 @@ def thermia():
     client.model = "Diplomat Inverter"
     client.firmware = "1.2.3"
     client.async_update = AsyncMock(side_effect=lambda **kwargs: dict(client.data))
-    client.async_set = AsyncMock()
+
+    async def write(register, value):
+        client.data[register] = value
+
+    client.async_set = AsyncMock(side_effect=write)
     with (
         patch("custom_components.thermiagenesis.ThermiaGenesis", return_value=client),
         patch(

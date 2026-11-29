@@ -30,7 +30,7 @@ async def test_sensor_updates(hass, config_entry, thermia, domain, key, value, s
     await hass.async_block_till_done()
     thermia.data[key] = value
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
-    await coordinator.async_request_refresh()
+    await coordinator.async_refresh()
     assert hass.states.get(entity_id).state == state
 
 
@@ -59,4 +59,8 @@ async def test_controls(hass, config_entry, thermia, domain, service, data, key,
         register = CLIMATE_TYPES[key][
             TARGET if service == "set_temperature" else ATTR_ENABLED
         ]
-    thermia.async_set.assert_awaited_once_with(register, value)
+    thermia.async_set.assert_awaited_once_with(register=register, value=value)
+    if domain == "switch":
+        assert hass.states.get(entity_id).state == ("on" if value else "off")
+    elif service == "set_temperature":
+        assert hass.states.get(entity_id).attributes["temperature"] == value

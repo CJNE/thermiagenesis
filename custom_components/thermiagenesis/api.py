@@ -20,7 +20,16 @@ async def async_call(hass, thermia, method, **kwargs):
     try:
         return await asyncio.shield(job)
     except asyncio.CancelledError:
-        # A cancelled executor future cannot stop blocking socket I/O. Keep the
-        # caller's connection lock until the thread has closed its socket.
-        await job
+        # Cancelling a task cannot stop blocking socket I/O. Shield cleanup
+        # from repeated cancellation so the caller keeps its connection lock.
+        while not job.done():
+            try:
+                await asyncio.shield(job)
+            except asyncio.CancelledError:
+                continue
+            except Exception:
+                break
+        if not job.cancelled():
+            # Retrieve a worker failure without replacing the cancellation.
+            job.exception()
         raise

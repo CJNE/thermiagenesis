@@ -27,8 +27,9 @@ pytest --timeout=9 --durations=10 -n auto -p no:sugar tests
 ```
 
 Pre-commit uses Ruff for Python linting, import ordering, and formatting, and
-Prettier for other supported text files. Tests mock the Thermia library:
-they do not connect to a heat pump or validate actual Modbus traffic.
+Prettier for other supported text files. Tests use mocked library clients or
+the real Thermia library over a mocked Modbus transport. They do not connect
+to a heat pump or validate actual network traffic.
 
 Cover behavior a user can observe, including error handling, with regression
 tests. Never run control tests against a real heat pump without its owner's

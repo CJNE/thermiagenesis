@@ -48,9 +48,10 @@ successful refresh. Modbus I/O runs outside Home Assistant's event loop.
 
 **Use controls with care:** they change how your heat pump operates.
 Modbus TCP has no authentication; keep the pump on a trusted network and
-do not expose port 502 to the internet. The upstream library does not
-report every possible Modbus write rejection; readback is not proof that
-a command was accepted.
+do not expose port 502 to the internet. Failed write acknowledgements are
+reported without automatically retrying the command. A missing acknowledgement
+does not prove that the pump did not apply the change; readback alone is not
+proof that a command was accepted.
 
 ## Multiple heat pumps and upgrades
 

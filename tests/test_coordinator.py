@@ -22,7 +22,6 @@ async def test_library_connection_failure(hass, config_entry, thermia, error):
     """The library's own connection exception schedules a setup retry."""
     thermia.async_update.side_effect = error
     assert not await hass.config_entries.async_setup(config_entry.entry_id)
-    thermia._client.close.assert_called()
 
 
 @pytest.mark.parametrize("failure", ["write", "readback", "empty", "missing"])
@@ -113,7 +112,11 @@ async def test_serialized_executor_io(hass, config_entry, thermia):
     assert threads and all(thread != main_thread for thread in threads)
 
 
-async def test_cancelled_io_keeps_lock(hass, config_entry, thermia):
+@pytest.mark.parametrize("cancellations", [1, 3])
+@pytest.mark.parametrize("write_fails", [False, True])
+async def test_cancelled_io_keeps_lock(
+    hass, config_entry, thermia, cancellations, write_fails
+):
     """Cancellation cannot release the connection while its thread still uses it."""
     coordinator = ThermiaGenesisDataUpdateCoordinator(hass, config_entry)
     started = asyncio.Event()
@@ -123,20 +126,23 @@ async def test_cancelled_io_keeps_lock(hass, config_entry, thermia):
     async def write(**kwargs):
         loop.call_soon_threadsafe(started.set)
         assert release.wait(5)
+        if write_fails:
+            raise ThermiaConnectionError("offline during cancellation")
 
     thermia.async_set.side_effect = write
     task = asyncio.create_task(coordinator.async_write({"coil_enable_heat": True}))
     try:
         await started.wait()
-        task.cancel()
-        await asyncio.sleep(0)
-        assert coordinator._lock.locked()
+        for _ in range(cancellations):
+            task.cancel()
+            await asyncio.sleep(0)
+            assert coordinator._lock.locked()
+            assert not task.done()
     finally:
         release.set()
     with pytest.raises(asyncio.CancelledError):
         await task
     assert not coordinator._lock.locked()
-    thermia._client.close.assert_called()
 
 
 async def test_unload_removes_subscriptions(hass, config_entry, thermia):

@@ -44,7 +44,6 @@ class ThermiaGenesisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
                 data = await async_call(
                     self.hass,
-                    thermia,
                     thermia.async_update,
                     only_registers=[ATTR_COIL_ENABLE_HEAT],
                 )

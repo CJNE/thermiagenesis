@@ -95,7 +95,6 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
     async def _async_read(self, registers):
         data = await async_call(
             self.hass,
-            self.thermia,
             self.thermia.async_update,
             only_registers=sorted(registers),
         )
@@ -120,7 +119,6 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
                 for register, value in values.items():
                     await async_call(
                         self.hass,
-                        self.thermia,
                         self.thermia.async_set,
                         register=register,
                         value=value,

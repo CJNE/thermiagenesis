@@ -4,6 +4,7 @@ import threading
 from unittest.mock import Mock
 from unittest.mock import patch
 
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from pyModbusTCP.client import ModbusClient
 import pytest
@@ -139,3 +140,112 @@ async def test_real_library_connection_failure(hass, config_entry, modbus):
     assert not await hass.config_entries.async_setup(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
     transport.close.assert_called()
+
+
+@pytest.mark.parametrize(
+    "register,method",
+    [
+        ("coil_enable_heat", "write_single_coil"),
+        ("holding_comfort_wheel_setting", "write_single_register"),
+    ],
+)
+@pytest.mark.parametrize("failure", [False, None, OSError("transport failed")])
+async def test_rejected_write_fails_without_retry(
+    hass, config_entry, modbus, register, method, failure
+):
+    transport, _ = modbus
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    previous = coordinator.data
+    writer = getattr(transport, method)
+    writer.side_effect = failure if isinstance(failure, Exception) else None
+    writer.return_value = failure
+    transport.read_input_registers.reset_mock()
+    with pytest.raises(HomeAssistantError, match=register):
+        await coordinator.async_write({register: 1})
+    writer.assert_called_once()
+    transport.read_input_registers.assert_not_called()
+    assert not coordinator.last_update_success
+    assert coordinator.data is previous
+    assert not transport.is_open()
+
+
+async def test_cleanup_failure_preserves_write_error(hass, config_entry, modbus):
+    """The adapter must not close again and replace the library's write error."""
+    transport, _ = modbus
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    transport.write_single_coil.side_effect = None
+    transport.write_single_coil.return_value = False
+    transport.close.reset_mock()
+    transport.close.side_effect = OSError("cleanup failed")
+    with pytest.raises(HomeAssistantError, match="coil_enable_heat"):
+        await coordinator.async_write({"coil_enable_heat": True})
+    transport.close.assert_called_once()
+    assert not coordinator.last_update_success
+
+
+@pytest.mark.parametrize("failure", [None, [], OSError("read failed")])
+async def test_partial_poll_is_unavailable_and_preserves_snapshot(
+    hass, config_entry, modbus, failure
+):
+    transport, _ = modbus
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    previous = coordinator.data
+    cached = coordinator.thermia.data
+    transport.read_input_registers.side_effect = (
+        failure if isinstance(failure, Exception) else None
+    )
+    transport.read_input_registers.return_value = failure
+    transport.read_coils.reset_mock()
+    await coordinator.async_refresh()
+    assert transport.read_coils.called  # Earlier chunks succeeded.
+    assert not coordinator.last_update_success
+    assert coordinator.data is previous
+    assert coordinator.thermia.data is cached
+    assert not transport.is_open()
+    assert "input" in str(coordinator.last_exception)
+
+
+async def test_conditional_setpoint_transitions_do_not_fail_poll(
+    hass, config_entry, modbus
+):
+    transport, _ = modbus
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+    key = "holding_fixed_system_supply_set_point"
+    enable = "coil_enable_fixed_system_supply_set_point"
+    enabled = False
+    coil_reader = transport.read_coils.side_effect
+    holding_reader = transport.read_holding_registers.side_effect
+
+    def read_coils(address, length):
+        result = coil_reader(address, length)
+        offset = REGISTERS[enable][KEY_ADDRESS] - address
+        if 0 <= offset < length:
+            result[offset] = enabled
+        return result
+
+    def read_holding(address, length):
+        result = holding_reader(address, length)
+        offset = REGISTERS[key][KEY_ADDRESS] - address
+        if 0 <= offset < length:
+            result[offset] = 4500
+        return result
+
+    transport.read_coils.side_effect = read_coils
+    transport.read_holding_registers.side_effect = read_holding
+    remove = coordinator.async_register({key})
+    try:
+        for enabled in (False, True, False, True):
+            await coordinator.async_refresh()
+            assert coordinator.last_update_success
+            assert coordinator.data.get(key) == (45 if enabled else None)
+            assert not transport.is_open()
+    finally:
+        remove()

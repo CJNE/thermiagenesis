@@ -22,7 +22,6 @@ async def test_library_connection_failure(hass, config_entry, thermia, error):
     """The library's own connection exception schedules a setup retry."""
     thermia.async_update.side_effect = error
     assert not await hass.config_entries.async_setup(config_entry.entry_id)
-    thermia._client.close.assert_called()
 
 
 @pytest.mark.parametrize("failure", ["write", "readback", "empty", "missing"])
@@ -144,7 +143,6 @@ async def test_cancelled_io_keeps_lock(
     with pytest.raises(asyncio.CancelledError):
         await task
     assert not coordinator._lock.locked()
-    thermia._client.close.assert_called()
 
 
 async def test_unload_removes_subscriptions(hass, config_entry, thermia):

@@ -7,6 +7,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 
 from custom_components.thermiagenesis.const import ATTR_ENABLED
+from custom_components.thermiagenesis.const import ATTR_STATUS
 from custom_components.thermiagenesis.const import CLIMATE_TYPES
 from custom_components.thermiagenesis.const import DOMAIN
 
@@ -53,6 +54,38 @@ async def test_hvac_mode(hass, config_entry, thermia, mode):
         register=CLIMATE_TYPES["heat"][ATTR_ENABLED], value=mode == HVACMode.AUTO
     )
     assert hass.states.get(entity_id).state == mode
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize(
+    ("status", "heating"),
+    [
+        ("Hot water", "tap_water"),
+        ("Anti legionella", "tap_water"),
+        ("Heat", "heat"),
+        ("Pool", "pool"),
+        ("OFF", None),
+        (None, None),
+    ],
+)
+async def test_climate_heating_status(
+    hass, config_entry, thermia, enabled, status, heating
+):
+    """Legionella heats hot water only, without overriding disabled circuits."""
+    thermia.data[ATTR_STATUS] = status
+    for kind, meta in CLIMATE_TYPES.items():
+        thermia.data[meta[ATTR_ENABLED]] = enabled if kind == "tap_water" else True
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    for kind in CLIMATE_TYPES:
+        entity_id = registry.async_get_entity_id(
+            "climate", DOMAIN, f"{config_entry.entry_id}_{kind}"
+        )
+        expected = "heating" if heating == kind else "idle"
+        if kind == "tap_water" and not enabled:
+            expected = "off"
+        assert hass.states.get(entity_id).attributes["hvac_action"] == expected
 
 
 async def test_hot_water_range(hass, config_entry, thermia):

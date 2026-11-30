@@ -26,7 +26,7 @@ ATTR_MAX_VALUE = "max_value"
 ATTR_MIN_VALUE = "min_value"
 
 KEY_STATE_ATTRIBUTES = "state_attrs"
-KEY_STATUS_VALUE = "status_value"
+KEY_STATUS_VALUES = "status_values"
 
 UNIT_RPM = "rpm"
 UNIT_KELVIN = "K"
@@ -84,7 +84,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 60,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_TAP_WATER,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Hot water",
+        KEY_STATUS_VALUES: ("Hot water", "Anti legionella"),
     },
     "pool": {
         ATTR_LABEL: "Pool",
@@ -94,7 +94,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 40,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_POOL,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Pool",
+        KEY_STATUS_VALUES: ("Pool",),
     },
     "heat": {
         ATTR_LABEL: "Heat",
@@ -105,7 +105,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 40,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_HEAT,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Heat",
+        KEY_STATUS_VALUES: ("Heat",),
     },
 }
 

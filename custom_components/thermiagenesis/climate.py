@@ -18,7 +18,7 @@ from .const import ATTR_ENABLED
 from .const import ATTR_STATUS
 from .const import CLIMATE_TYPES
 from .const import DOMAIN
-from .const import KEY_STATUS_VALUE
+from .const import KEY_STATUS_VALUES
 from .entity import ThermiaGenesisEntity
 
 TEMPERATURE_KEYS = (
@@ -94,7 +94,7 @@ class ThermiaClimateSensor(ThermiaGenesisEntity, ClimateEntity):
     def hvac_action(self):
         if self.hvac_mode == HVACMode.OFF:
             return HVACAction.OFF
-        if self.coordinator.data.get(ATTR_STATUS) == self.meta[KEY_STATUS_VALUE]:
+        if self.coordinator.data.get(ATTR_STATUS) in self.meta[KEY_STATUS_VALUES]:
             return HVACAction.HEATING
         return HVACAction.IDLE
 

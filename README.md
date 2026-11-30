@@ -46,6 +46,11 @@ The integration exposes the register entities supported by the selected
 model. Most are disabled by default; enable those you need on the device's
 entity page.
 
+Gear-limit controls use the pump's reported number of available compressor
+gears as their upper bound, without needing to enable the separate gear-count
+sensor. If the count is missing or non-positive, the existing limit of 9 is
+retained.
+
 Enabled entities' registers are polled every 30 seconds, together with
 firmware version registers. The heat-pump summary also reads the operating
 information and alarm registers it displays. Removing or disabling an

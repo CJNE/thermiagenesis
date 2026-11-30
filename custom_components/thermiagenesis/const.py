@@ -23,6 +23,7 @@ ATTR_DEFAULT_ENABLED = "default_enabled"
 ATTR_SCALE = "scale"
 ATTR_ADDR = "address"
 ATTR_MAX_VALUE = "max_value"
+ATTR_MAX_VALUE_REGISTER = "max_value_register"
 ATTR_MIN_VALUE = "min_value"
 
 KEY_STATE_ATTRIBUTES = "state_attrs"
@@ -1934,6 +1935,7 @@ NUMBER_TYPES = {
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     thermiaconst.ATTR_HOLDING_MINIMUM_ALLOWED_GEAR_IN_HEATING: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Minimum Allowed Gear In Heating",
         ATTR_UNIT: None,
@@ -1942,6 +1944,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MAXIMUM_ALLOWED_GEAR_IN_HEATING: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Maximum Allowed Gear In Heating",
         ATTR_UNIT: None,
@@ -1950,6 +1953,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MAXIMUM_ALLOWED_GEAR_IN_TAP_WATER: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Maximum Allowed Gear In Tap Water",
         ATTR_UNIT: None,
@@ -1958,6 +1962,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MINIMUM_ALLOWED_GEAR_IN_TAP_WATER: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Minimum Allowed Gear In Tap Water",
         ATTR_UNIT: None,
@@ -2324,6 +2329,7 @@ NUMBER_TYPES = {
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     thermiaconst.ATTR_HOLDING_MINIMUM_ALLOWED_GEAR_IN_POOL: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Minimum Allowed Gear In Pool",
         ATTR_MIN_VALUE: 1,
@@ -2332,6 +2338,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MAXIMUM_ALLOWED_GEAR_IN_POOL: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Maximum Allowed Gear In Pool",
         ATTR_MIN_VALUE: 1,
@@ -2340,6 +2347,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MINIMUM_ALLOWED_GEAR_IN_COOLING: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Minimum Allowed Gear In Cooling",
         ATTR_MIN_VALUE: 1,
@@ -2348,6 +2356,7 @@ NUMBER_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
     },
     thermiaconst.ATTR_HOLDING_MAXIMUM_ALLOWED_GEAR_IN_COOLING: {
+        ATTR_MAX_VALUE_REGISTER: thermiaconst.ATTR_INPUT_COMPRESSOR_AVAILABLE_GEARS,
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Maximum Allowed Gear In Cooling",
         ATTR_MIN_VALUE: 1,

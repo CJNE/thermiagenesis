@@ -1,4 +1,3 @@
-import pythermiagenesis.const as thermiaconst
 from homeassistant.components.climate.const import ATTR_CURRENT_TEMPERATURE
 from homeassistant.components.climate.const import ATTR_MAX_TEMP
 from homeassistant.components.climate.const import ATTR_MIN_TEMP
@@ -9,6 +8,7 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.const import PERCENTAGE
 from homeassistant.const import UnitOfTemperature
+import pythermiagenesis.const as thermiaconst
 
 ATTR_ICON = "icon"
 ATTR_LABEL = "label"

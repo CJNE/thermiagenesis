@@ -1,9 +1,7 @@
 """Constants for Thermia Genesis tests."""
-from custom_components.thermiagenesis.const import (
-    CONF_PASSWORD,
-)
-from custom_components.thermiagenesis.const import (
-    CONF_USERNAME,
-)
 
-MOCK_CONFIG = {CONF_USERNAME: "test_username", CONF_PASSWORD: "test_password"}
+from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_PORT
+from homeassistant.const import CONF_TYPE
+
+MOCK_CONFIG = {CONF_HOST: "192.0.2.1", CONF_PORT: 502, CONF_TYPE: "inverter"}

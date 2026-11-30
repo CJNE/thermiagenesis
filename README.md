@@ -17,6 +17,21 @@ or copy `custom_components/thermiagenesis` into your Home Assistant
 Enter the pump's hostname/IP address, TCP port and model (`inverter` or
 `mega`). The connection is validated before the configuration is saved.
 
+## Updating
+
+Update the existing installation; do not remove the integration or add the
+pump again. Existing configuration, entity IDs and customizations are kept.
+Read the release notes and check the required Home Assistant version before
+updating. A backup of your Home Assistant configuration is recommended.
+
+- **HACS:** Open HACS, find Thermia Genesis and install the available update.
+- **Manual installation:** Replace the `custom_components/thermiagenesis`
+  directory with the one from the new release. Do not delete your Home
+  Assistant configuration or `.storage` files.
+
+Restart Home Assistant after updating. Existing configurations migrate
+automatically when needed; no manual changes to registry files are required.
+
 ## Entities
 
 | Platform      | Purpose                                                   |

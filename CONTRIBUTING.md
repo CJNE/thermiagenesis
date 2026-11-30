@@ -35,6 +35,28 @@ Cover behavior a user can observe, including error handling, with regression
 tests. Never run control tests against a real heat pump without its owner's
 explicit permission.
 
+## Releases
+
+Merge the intended changes into `master`, then open a PR titled `Version X.Y.Z`
+that updates `custom_components/thermiagenesis/manifest.json` to that version.
+Keep library requirements aligned with `requirements_dev.txt` if changing them.
+
+Merging the version bump automatically publishes a GitHub release after the
+same commit passes validation and the dependency-pin check. The tag and release
+use the manifest version without a `v` prefix. A version already released is
+left alone, including when a later merge only changes its library requirement.
+An existing tag pointing to another commit is rejected, never moved.
+
+The release notes show the minimum Home Assistant version from `hacs.json` and
+the first paragraph of each non-bot PR that changed the integration, followed by
+GitHub's generated changelog. Write those paragraphs for users; version-only
+PRs titled `Version ...` are excluded from the user-facing section.
+
+For a prerelease on another branch, set a version such as `0.1.2-beta.1`, commit
+it, then push a matching tag. The same validation runs before publishing, and
+the release is marked as a prerelease. The branch must contain the release
+workflow. Do not manually create a release or move a published tag.
+
 ## Reporting issues
 
 Include your Home Assistant and integration versions, heat-pump model,

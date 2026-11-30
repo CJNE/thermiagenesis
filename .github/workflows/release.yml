@@ -1,0 +1,113 @@
+name: Release
+
+# A new manifest version merged into master, or a matching version tag,
+# publishes the triggering commit only after its validation succeeds.
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - custom_components/thermiagenesis/manifest.json
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Check the release version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er '.version | select(type == "string" and length > 0)' custom_components/thermiagenesis/manifest.json)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but manifest.json has version $version"
+            exit 1
+          fi
+          if ! gh release view "$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "tag=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+  validate:
+    name: Validate the release
+    needs: version
+    if: needs.version.outputs.tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate.yml
+
+  requirements:
+    name: Check release requirements
+    needs: version
+    if: needs.version.outputs.tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/requirements.yml
+
+  release:
+    name: Publish the release
+    needs: [version, validate, requirements]
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: release-${{ needs.version.outputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          # A branch push and a tag push may both request the same release.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            exit 0
+          fi
+          tag_ref=$(git ls-remote --tags origin "refs/tags/$TAG")
+          if [ -n "$tag_ref" ]; then
+            git fetch --depth=1 origin "refs/tags/$TAG"
+            if [ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $TAG does not point to the validated commit $GITHUB_SHA"
+              exit 1
+            fi
+          fi
+
+          changes="$RUNNER_TEMP/changes.md"
+          : > "$changes"
+          prs=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" --jq '.body | [scan("/pull/[0-9]+") | split("/")[-1] | tonumber] | unique[]')
+          for pr in $prs; do
+            gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json number,author,title,body,files --jq '
+              select((.author.is_bot | not) and (.title | startswith("Version ") | not)
+                and any(.files[].path; startswith("custom_components/thermiagenesis/")))
+              | (((.body // "" | gsub("\r"; "") | split("\n\n")[0]) // "") | gsub("\n"; " ")) as $summary
+              | "- " + (if $summary == "" then .title else $summary end) + " (#\(.number))"' >> "$changes"
+          done
+          [ -s "$changes" ] || echo "- None in the integration itself." > "$changes"
+          sed "s/{homeassistant}/$(jq -r .homeassistant hacs.json)/" .github/RELEASE_TEMPLATE.md |
+            awk -v changes="$changes" '$0 == "{changes}" { while ((getline line < changes) > 0) print line; next } { print }' > "$RUNNER_TEMP/notes.md"
+          args=(--target "$GITHUB_SHA" --title "Version $TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes)
+          if [[ "$TAG" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" "${args[@]}"

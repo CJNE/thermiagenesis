@@ -97,5 +97,7 @@ yet a proper fix: find the root cause and fix it in the right layer.
 - PR: a sentence-case title, and a description that says what now happens and
   why, uses a table where it shows the change better, and ends with one
   sentence on what was verified. No tool attribution.
-- Write the first paragraph for users: what they now see, not how the code
-  does it.
+- Release notes use the first paragraph of non-bot PRs that change the
+  integration. Write it for users: what they now see, not how the code does it.
+- To release, merge a `Version X.Y.Z` manifest bump into `master`; the release
+  workflow publishes only after validation. See CONTRIBUTING.md.

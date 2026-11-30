@@ -6,6 +6,7 @@ from pythermiagenesis.const import REGISTERS
 
 from .const import ATTR_ICON
 from .const import ATTR_MAX_VALUE
+from .const import ATTR_MAX_VALUE_REGISTER
 from .const import ATTR_MIN_VALUE
 from .const import ATTR_UNIT
 from .const import DOMAIN
@@ -18,7 +19,10 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     async_add_entities(
         ThermiaGenericNumber(coordinator, key, meta)
         for key, meta in NUMBER_TYPES.items()
-        if REGISTERS[key][coordinator.kind]
+        if all(
+            REGISTERS[register][coordinator.kind]
+            for register in (key, meta.get(ATTR_MAX_VALUE_REGISTER, key))
+        )
     )
 
 
@@ -26,7 +30,10 @@ class ThermiaGenericNumber(ThermiaGenesisEntity, NumberEntity):
     """A writable holding register."""
 
     def __init__(self, coordinator, kind, meta):
-        super().__init__(coordinator, kind, meta)
+        registers = {kind}
+        if register := meta.get(ATTR_MAX_VALUE_REGISTER):
+            registers.add(register)
+        super().__init__(coordinator, kind, meta, registers)
         unit = meta.get(ATTR_UNIT)
         self._attr_native_unit_of_measurement = unit
         self._attr_native_min_value = meta.get(
@@ -35,6 +42,13 @@ class ThermiaGenericNumber(ThermiaGenesisEntity, NumberEntity):
         self._attr_native_max_value = meta.get(ATTR_MAX_VALUE, 100)
         self._attr_native_step = 1
         self._attr_icon = meta[ATTR_ICON]
+
+    @property
+    def native_max_value(self):
+        value = self.coordinator.data.get(self.meta.get(ATTR_MAX_VALUE_REGISTER))
+        if value is not None and value >= self.native_min_value:
+            return value
+        return self._attr_native_max_value
 
     @property
     def native_value(self):

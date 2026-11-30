@@ -50,7 +50,7 @@ async def test_availability_and_recovery(hass, config_entry, thermia):
     await hass.async_block_till_done()
     registry = er.async_get(hass)
     number = registry.async_get_entity_id(
-        "number", DOMAIN, "thermiagenesis_holding_comfort_wheel_setting"
+        "number", DOMAIN, f"{config_entry.entry_id}_holding_comfort_wheel_setting"
     )
     registry.async_update_entity(number, disabled_by=None)
     await hass.config_entries.async_reload(config_entry.entry_id)
@@ -79,7 +79,7 @@ async def test_forced_refresh(hass, config_entry, thermia, domain, key):
     await hass.async_block_till_done()
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
     entity_id = er.async_get(hass).async_get_entity_id(
-        domain, DOMAIN, f"thermiagenesis_{key}"
+        domain, DOMAIN, f"{config_entry.entry_id}_{key}"
     )
     with patch.object(coordinator, "async_request_refresh", new=AsyncMock()) as refresh:
         await async_update_entity(hass, entity_id)

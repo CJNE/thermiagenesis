@@ -23,7 +23,9 @@ async def test_sensor_updates(hass, config_entry, thermia, domain, key, value, s
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id(domain, DOMAIN, f"thermiagenesis_{key}")
+    entity_id = registry.async_get_entity_id(
+        domain, DOMAIN, f"{config_entry.entry_id}_{key}"
+    )
     assert entity_id is not None
     registry.async_update_entity(entity_id, disabled_by=None)
     assert await hass.config_entries.async_reload(config_entry.entry_id)
@@ -49,7 +51,9 @@ async def test_controls(hass, config_entry, thermia, domain, service, data, key,
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id(domain, DOMAIN, f"thermiagenesis_{key}")
+    entity_id = registry.async_get_entity_id(
+        domain, DOMAIN, f"{config_entry.entry_id}_{key}"
+    )
     assert entity_id is not None
     await hass.services.async_call(
         domain, service, {"entity_id": entity_id, **data}, blocking=True

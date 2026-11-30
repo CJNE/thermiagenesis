@@ -25,6 +25,7 @@ from pythermiagenesis.const import REGISTERS
 
 from .api import async_call
 from .const import DOMAIN
+from .migration import async_migrate_entry as async_migrate_entry
 
 PLATFORMS = [
     Platform.SENSOR,

@@ -4,6 +4,7 @@ import threading
 from unittest.mock import Mock
 from unittest.mock import patch
 
+from homeassistant.const import CONF_TYPE
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from pyModbusTCP.client import ModbusClient
@@ -128,6 +129,62 @@ async def test_real_library_read_and_control(hass, config_entry, modbus):
     assert hass.states.get(climate_id).state == "off"
     assert threads and all(thread != main_thread for thread in threads)
     assert not transport.is_open()
+
+
+@pytest.mark.parametrize("kind", ["inverter", "mega"])
+@pytest.mark.parametrize(
+    ("supply_raw", "return_raw", "supply_value", "return_value"),
+    [
+        (1836, 1724, 18.36, 17.24),
+        (0, 0, 0.0, 0.0),
+        (65536 - 1836, 65536 - 1724, -18.36, -17.24),
+    ],
+)
+async def test_pool_temperatures_from_raw_registers(
+    hass, config_entry, modbus, kind, supply_raw, return_raw, supply_value, return_value
+):
+    """The pool sensors and climate consume corrected Celsius values directly."""
+    transport, _ = modbus
+    read = transport.read_input_registers.side_effect
+    raw_values = {119: supply_raw, 120: return_raw, 121: 215}
+
+    def read_temperatures(address, length):
+        values = read(address, length)
+        for register, value in raw_values.items():
+            if 0 <= (offset := register - address) < length:
+                values[offset] = value
+        return values
+
+    transport.read_input_registers.side_effect = read_temperatures
+    hass.config_entries.async_update_entry(
+        config_entry, data={**config_entry.data, CONF_TYPE: kind}
+    )
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    expected = {
+        "input_pool_supply_line_temperature": supply_value,
+        "input_pool_return_line_temperature": return_value,
+    }
+    for key in expected:
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{config_entry.entry_id}_{key}"
+        )
+        registry.async_update_entity(entity_id, disabled_by=None)
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    for key, value in expected.items():
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{config_entry.entry_id}_{key}"
+        )
+        state = hass.states.get(entity_id)
+        assert float(state.state) == value
+        assert state.attributes["unit_of_measurement"] == "°C"
+    for key, value in (("pool", round(return_value, 1)), ("heat", 21.5)):
+        entity_id = registry.async_get_entity_id(
+            "climate", DOMAIN, f"{config_entry.entry_id}_{key}"
+        )
+        assert hass.states.get(entity_id).attributes["current_temperature"] == value
 
 
 async def test_real_library_connection_failure(hass, config_entry, modbus):

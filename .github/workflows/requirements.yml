@@ -1,6 +1,7 @@
 name: Requirements
 
 on:
+  workflow_call:
   pull_request:
     paths:
       - custom_components/thermiagenesis/manifest.json

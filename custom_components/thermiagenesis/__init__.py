@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pythermiagenesis import ThermiaConnectionError
 from pythermiagenesis import ThermiaGenesis
+from pythermiagenesis.const import ATTR_INPUT_ROOM_TEMPERATURE_SENSOR
 from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MAJOR
 from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MICRO
 from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MINOR
@@ -100,6 +101,9 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
         )
         if not data:
             raise ThermiaConnectionError("No data received from the heat pump")
+        # This register reports 200°C when no room sensor is installed.
+        if data.get(ATTR_INPUT_ROOM_TEMPERATURE_SENSOR) == 200:
+            data = {**data, ATTR_INPUT_ROOM_TEMPERATURE_SENSOR: None}
         return data
 
     async def _async_update_data(self):

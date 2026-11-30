@@ -36,6 +36,11 @@ firmware version registers. The heat-pump summary also reads the operating
 information and alarm registers it displays. Removing or disabling an
 entity releases its register subscriptions.
 
+If no room-temperature sensor is installed, the pump's 200°C room-temperature
+reading is treated as missing. The heating climate omits the measurement and
+the standalone room-temperature sensor shows `unknown`; heating controls and
+the target temperature remain available.
+
 Controls write the requested register once, then refresh from the pump.
 Displayed values come from readback rather than optimistic state changes.
 Connection/readback failures make the entities unavailable until a

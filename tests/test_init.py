@@ -5,12 +5,17 @@ from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
+import pytest
 
 from custom_components.thermiagenesis.const import DOMAIN
 
 
-async def test_setup_and_unload(hass, config_entry, thermia):
+@pytest.mark.parametrize("kind", ["inverter", "mega"])
+async def test_setup_and_unload(hass, config_entry, thermia, kind):
     """All five platforms load and an entry can unload and reload."""
+    hass.config_entries.async_update_entry(
+        config_entry, data={**config_entry.data, "type": kind}
+    )
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     coordinator = hass.data[DOMAIN][config_entry.entry_id]
@@ -29,7 +34,7 @@ async def test_setup_and_unload(hass, config_entry, thermia):
     assert len(coordinator.attributes) < len(thermia.data)
     await coordinator.async_request_refresh()
     assert set(thermia.async_update.call_args.kwargs["only_registers"]) == set(
-        coordinator.attributes
+        coordinator.registers
     )
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
@@ -51,7 +56,7 @@ async def test_unload_failure_keeps_coordinator(hass, config_entry, thermia):
     await hass.async_block_till_done()
     with patch.object(
         hass.config_entries,
-        "async_forward_entry_unload",
+        "async_unload_platforms",
         new=AsyncMock(return_value=False),
     ):
         from custom_components.thermiagenesis import async_unload_entry

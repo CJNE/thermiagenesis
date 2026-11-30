@@ -1,130 +1,145 @@
-"""The ThermiaGenesis component."""
+"""The Thermia Genesis integration."""
 
 import asyncio
-from datetime import datetime
+from collections import Counter
 from datetime import timedelta
 import logging
-import time
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.const import CONF_PORT
 from homeassistant.const import CONF_TYPE
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from pythermiagenesis import ThermiaConnectionError
 from pythermiagenesis import ThermiaGenesis
+from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MAJOR
+from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MICRO
+from pythermiagenesis.const import ATTR_INPUT_SOFTWARE_VERSION_MINOR
+from pythermiagenesis.const import REGISTERS
 
+from .api import async_call
 from .const import DOMAIN
 
-PLATFORMS = ["sensor", "binary_sensor", "climate", "switch", "number"]
-
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.CLIMATE,
+    Platform.SWITCH,
+    Platform.NUMBER,
+]
 SCAN_INTERVAL = timedelta(seconds=30)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-
 _LOGGER = logging.getLogger(__name__)
+FIRMWARE_REGISTERS = (
+    ATTR_INPUT_SOFTWARE_VERSION_MAJOR,
+    ATTR_INPUT_SOFTWARE_VERSION_MINOR,
+    ATTR_INPUT_SOFTWARE_VERSION_MICRO,
+)
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType):
-    """Set up the ThermiaGenesis component."""
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
-    """Set up ThermiaGenesis from a config entry."""
-    host = entry.data[CONF_HOST]
-    port = entry.data[CONF_PORT]
-    kind = entry.data[CONF_TYPE]
-
-    coordinator = ThermiaGenesisDataUpdateCoordinator(
-        hass, host=host, port=port, kind=kind
-    )
-    await coordinator.async_refresh()
-
-    if not coordinator.last_update_success:
-        raise ConfigEntryNotReady
-
-    hass.data.setdefault(DOMAIN, {})
-    hass.data[DOMAIN][entry.entry_id] = coordinator
-
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up a pump, retrying when the first connection fails."""
+    coordinator = ThermiaGenesisDataUpdateCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
+    # Platform entities have now registered the dependencies they need.
+    await coordinator.async_request_refresh()
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
-    """Unload a config entry."""
-    unload_ok = all(
-        await asyncio.gather(
-            *[
-                hass.config_entries.async_forward_entry_unload(entry, component)
-                for component in PLATFORMS
-            ]
-        )
-    )
-    if unload_ok:
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload all platforms, retaining runtime data if unloading fails."""
+    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         hass.data[DOMAIN].pop(entry.entry_id)
-
-    return unload_ok
+    return unloaded
 
 
 class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
-    """Class to manage fetching ThermiaGenesis data from the heat pump."""
+    """Serialize reads and writes to one Modbus connection."""
 
-    def __init__(self, hass, host, port, kind):
-        """Initialize."""
+    def __init__(self, hass, entry):
         self.thermia = ThermiaGenesis(
-            host, port=port, kind=kind, delay=0.05, max_registers=16
+            entry.data[CONF_HOST],
+            port=entry.data[CONF_PORT],
+            kind=entry.data[CONF_TYPE],
+            delay=0.05,
+            max_registers=16,
         )
-        self.kind = kind
-        self.attributes = {}
-
+        self.kind = entry.data[CONF_TYPE]
+        self.attributes = Counter()
+        self._lock = asyncio.Lock()
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=SCAN_INTERVAL,
+            config_entry=entry,
         )
 
-    async def _async_update_data(self):
-        """Update data via library."""
-        data = {}
-        try:
-            start_time = time.time()
-            registers = self.attributes.keys()
-            data = await self.thermia.async_update(only_registers=registers)
-            # for reg in registers:
-            #    #await self.thermia.async_update(only_registers=[reg]) #registers)
-            #    print(f"Got {reg}: {self.thermia.data[reg]}")
-            _LOGGER.debug(data)
-            end_time = time.time()
-            _LOGGER.debug(
-                f"{datetime.now()} Fetching heatpump data took {end_time - start_time} s"
-            )
+    @property
+    def registers(self):
+        """Always read firmware, but only enabled entities' other registers."""
+        return set(self.attributes) | {
+            reg for reg in FIRMWARE_REGISTERS if REGISTERS[reg][self.kind]
+        }
 
-        except ConnectionError as error:
-            raise UpdateFailed(error)
+    async def _async_read(self, registers):
+        data = await async_call(
+            self.hass,
+            self.thermia,
+            self.thermia.async_update,
+            only_registers=sorted(registers),
+        )
+        if not data:
+            raise ThermiaConnectionError("No data received from the heat pump")
         return data
 
-    async def _async_set_data(self, register, value):
-        """Set data via library."""
+    async def _async_update_data(self):
         try:
-            await self.thermia.async_set(register, value)
-        except ConnectionError as error:
-            raise UpdateFailed(error)
-        return self.thermia.data
+            async with self._lock:
+                return await self._async_read(self.registers)
+        except (ThermiaConnectionError, OSError) as err:
+            raise UpdateFailed(str(err)) from err
 
-    def registerAttribute(self, attribute):
-        if type(attribute) is list:
-            for name in attribute:
-                _LOGGER.info(f"Register attribute for update: {name}")
-                self.attributes[name] = True
-        else:
-            _LOGGER.info(f"Register attribute for update: {attribute}")
-            self.attributes[attribute] = True
+    async def async_write(self, values):
+        """Write once per register, then publish the device's actual readings."""
+        async with self._lock:
+            try:
+                for register, value in values.items():
+                    await async_call(
+                        self.hass,
+                        self.thermia,
+                        self.thermia.async_set,
+                        register=register,
+                        value=value,
+                    )
+                data = await self._async_read(self.registers | set(values))
+                if not set(values) <= data.keys():
+                    raise ThermiaConnectionError(
+                        "Written registers were not returned by the heat pump"
+                    )
+            except (ThermiaConnectionError, OSError) as err:
+                self.async_set_update_error(UpdateFailed(str(err)))
+                raise HomeAssistantError(
+                    f"Could not write/read back heat pump settings: {err}"
+                ) from err
+            self.async_set_updated_data(data)
 
-    async def wantsRefresh(self, attribute):
-        await self.coordinator.async_request_refresh()
+    @callback
+    def async_register(self, registers):
+        """Track dependencies until the entity is removed or disabled."""
+        self.attributes.update(registers)
+
+        @callback
+        def remove():
+            self.attributes.subtract(registers)
+            self.attributes = +self.attributes
+
+        return remove

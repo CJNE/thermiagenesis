@@ -1,30 +1,29 @@
-"""ThermiaGenesisEntity class"""
+"""Shared entity lifecycle and device information."""
 
-import logging
-
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import FIRMWARE_REGISTERS
+from .const import ATTR_DEFAULT_ENABLED
+from .const import ATTR_LABEL
 from .const import ATTR_MANUFACTURER
 from .const import DOMAIN
 
 ATTR_MODEL = "Diplomat Inverter Duo"
-ATTR_FIRMWARE = "firmware"
-
-_LOGGER: logging.Logger = logging.getLogger(__package__)
 
 
 class ThermiaGenesisEntity(CoordinatorEntity):
-    def __init__(self, coordinator, config_entry, kind, meta=None):
+    """A coordinator-backed entity with enabled-only register subscriptions."""
+
+    def __init__(self, coordinator, kind, meta, registers=None):
         super().__init__(coordinator)
-        self.coordinator = coordinator
-        self.config_entry = config_entry
-        if meta is None:
-            self.meta = {"attrs": {}}
-        else:
-            self.meta = meta
-            if self.meta.get("category", None) is not None:
-                self.meta["category"] = EntityCategory(self.meta["category"])
+        self.kind = kind
+        self.meta = meta
+        self._registers = set(registers or [kind])
+        self._attr_name = meta[ATTR_LABEL]
+        self._attr_unique_id = f"thermiagenesis_{kind}"
+        self._attr_entity_registry_enabled_default = meta.get(
+            ATTR_DEFAULT_ENABLED, True
+        )
 
     @property
     def device_info(self):
@@ -33,53 +32,13 @@ class ThermiaGenesisEntity(CoordinatorEntity):
             "name": ATTR_MODEL,
             "manufacturer": ATTR_MANUFACTURER,
             "model": ATTR_MODEL,
-            "sw_version": self.coordinator.data.get(ATTR_FIRMWARE),
+            "sw_version": ".".join(
+                str(self.coordinator.data[reg]) for reg in FIRMWARE_REGISTERS
+            )
+            if all(reg in self.coordinator.data for reg in FIRMWARE_REGISTERS)
+            else None,
         }
 
-    @property
-    def entity_category(self):
-        return self.meta.get("category", None)
-
-    @property
-    def extra_state_attributes(self):
-        """Return the state attributes."""
-        attrs = {
-            "integration": DOMAIN,
-        }
-        return {**attrs, **self.meta["attrs"]}
-
-
-class HeatpumpEntity(CoordinatorEntity):
-    def __init__(self, coordinator, config_entry, kind, meta=None):
-        super().__init__(coordinator)
-        self.config_entry = config_entry
-        self.coordinator = coordinator
-        if meta is None:
-            self.meta = {"attrs": {}}
-        else:
-            self.meta = meta
-        if meta is not None:
-            if self.meta.get("category", None) is not None:
-                self.meta["category"] = EntityCategory(self.meta["category"])
-
-    @property
-    def device_info(self):
-        return {
-            "identifiers": {(DOMAIN, ATTR_MODEL)},
-            "name": ATTR_MODEL,
-            "manufacturer": ATTR_MANUFACTURER,
-            "model": ATTR_MODEL,
-            "sw_version": self.coordinator.data.get(ATTR_FIRMWARE),
-        }
-
-    @property
-    def extra_state_attributes(self):
-        """Return the state attributes."""
-        attrs = {
-            "integration": DOMAIN,
-        }
-        return {**attrs, **self.meta["attrs"]}
-
-    @property
-    def entity_category(self):
-        return self.meta.get("category", None)
+    async def async_added_to_hass(self):
+        self.async_on_remove(self.coordinator.async_register(self._registers))
+        await super().async_added_to_hass()

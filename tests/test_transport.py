@@ -88,7 +88,10 @@ def modbus():
         yield client, io_threads
 
 
-async def test_real_library_read_and_control(hass, config_entry, modbus):
+@pytest.mark.parametrize(("target", "raw_target"), [(22.5, 2250), (16.9, 1690)])
+async def test_real_library_read_and_control(
+    hass, config_entry, modbus, target, raw_target
+):
     """Actual register decoding and control scaling reach HA through the adapter."""
     transport, threads = modbus
     main_thread = threading.get_ident()
@@ -110,14 +113,14 @@ async def test_real_library_read_and_control(hass, config_entry, modbus):
     await hass.services.async_call(
         "climate",
         "set_temperature",
-        {"entity_id": climate_id, "temperature": 22.5},
+        {"entity_id": climate_id, "temperature": target},
         blocking=True,
     )
     meta = REGISTERS["holding_comfort_wheel_setting"]
     transport.write_single_register.assert_called_once_with(
-        meta[KEY_ADDRESS], int(22.5 * meta[KEY_SCALE])
+        meta[KEY_ADDRESS], raw_target
     )
-    assert hass.states.get(climate_id).attributes["temperature"] == 22.5
+    assert hass.states.get(climate_id).attributes["temperature"] == target
 
     await hass.services.async_call(
         "switch", "turn_off", {"entity_id": switch_id}, blocking=True
@@ -185,6 +188,56 @@ async def test_pool_temperatures_from_raw_registers(
             "climate", DOMAIN, f"{config_entry.entry_id}_{key}"
         )
         assert hass.states.get(entity_id).attributes["current_temperature"] == value
+
+
+@pytest.mark.parametrize(
+    ("raw_status", "expected"),
+    [
+        (0, "OFF"),
+        (1, "Manual Operation"),
+        (2, "Defrost"),
+        (3, "Hot water"),
+        (4, "Heat"),
+        (5, "Cool"),
+        (6, "Pool"),
+        (7, "Anti legionella"),
+        (8, "Passive Cooling"),
+        (98, "Standby"),
+        (99, "No demand"),
+        (100, "OFF"),
+    ],
+)
+async def test_heatpump_status_from_raw_registers(
+    hass, config_entry, modbus, raw_status, expected
+):
+    """The status sensor displays decoded demands without changing heat controls."""
+    transport, _ = modbus
+    read = transport.read_input_registers.side_effect
+
+    def read_status(address, length):
+        values = read(address, length)
+        if 0 <= (offset := 1 - address) < length:
+            values[offset] = raw_status
+        return values
+
+    transport.read_input_registers.side_effect = read_status
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{config_entry.entry_id}_heatpump"
+    )
+    assert hass.states.get(entity_id).state == expected
+    climate_id = registry.async_get_entity_id(
+        "climate", DOMAIN, f"{config_entry.entry_id}_heat"
+    )
+    climate = hass.states.get(climate_id)
+    assert climate.state == "auto"
+    assert climate.attributes["hvac_action"] == (
+        "heating" if raw_status == 4 else "idle"
+    )
+    transport.write_single_coil.assert_not_called()
+    transport.write_single_register.assert_not_called()
 
 
 async def test_real_library_connection_failure(hass, config_entry, modbus):

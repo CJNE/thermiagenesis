@@ -3,4 +3,4 @@ pytest-homeassistant==2026.11.3
 pytest-cov==7.1.0
 pytest-mock==3.17.0
 pytest-timeout==2.4.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0

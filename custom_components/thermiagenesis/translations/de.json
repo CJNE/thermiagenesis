@@ -1,0 +1,22 @@
+{
+  "title": "Thermia-Wärmepumpe",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Richte die Integration für Thermia Genesis-Wärmepumpen ein.",
+        "data": {
+          "host": "Hostname oder IP-Adresse",
+          "port": "Modbus-Port",
+          "type": "Wärmepumpenmodell"
+        }
+      }
+    },
+    "error": {
+      "wrong_host": "Ungültiger Hostname oder ungültige IP-Adresse.",
+      "connection_error": "Verbindungsfehler"
+    },
+    "abort": {
+      "already_configured": "Diese Wärmepumpe ist bereits eingerichtet."
+    }
+  }
+}

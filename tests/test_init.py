@@ -12,7 +12,7 @@ from custom_components.thermiagenesis.const import DOMAIN
 
 @pytest.mark.parametrize("kind", ["inverter", "mega"])
 async def test_setup_and_unload(hass, config_entry, thermia, kind):
-    """All five platforms load and an entry can unload and reload."""
+    """All six platforms load and an entry can unload and reload."""
     hass.config_entries.async_update_entry(
         config_entry, data={**config_entry.data, "type": kind}
     )
@@ -28,6 +28,7 @@ async def test_setup_and_unload(hass, config_entry, thermia, kind):
         "climate",
         "switch",
         "number",
+        "select",
     }
     # Only enabled entities register their dependencies.
     assert coordinator.attributes

@@ -36,6 +36,51 @@ async def test_number_readback(hass, config_entry, thermia):
     assert float(hass.states.get(entity_id).state) == 21
 
 
+async def test_protocol_coil_switch_write(hass, config_entry, thermia):
+    """An enabled protocol coil writes once and displays device readback."""
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    key = "coil_enable_continuous_operation_mode_for_condenser_pump"
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "switch", DOMAIN, f"{config_entry.entry_id}_{key}"
+    )
+    assert entity_id is not None
+    er.async_get(hass).async_update_entity(entity_id, disabled_by=None)
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": entity_id}, blocking=True
+    )
+
+    thermia.async_set.assert_awaited_once_with(register=key, value=True)
+    assert hass.states.get(entity_id).state == "on"
+
+
+async def test_protocol_holding_number_write(hass, config_entry, thermia):
+    """An enabled protocol holding number writes once and displays readback."""
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    key = "holding_maximum_phase_current"
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "number", DOMAIN, f"{config_entry.entry_id}_{key}"
+    )
+    assert entity_id is not None
+    er.async_get(hass).async_update_entity(entity_id, disabled_by=None)
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": entity_id, "value": 25},
+        blocking=True,
+    )
+
+    thermia.async_set.assert_awaited_once_with(register=key, value=25)
+    assert hass.states.get(entity_id).state == "25"
+
+
 @pytest.mark.parametrize("mode", [HVACMode.AUTO, HVACMode.OFF])
 async def test_hvac_mode(hass, config_entry, thermia, mode):
     """Changing the mode publishes the resulting pump state."""

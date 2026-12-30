@@ -41,6 +41,7 @@ automatically when needed; no manual changes to registry files are required.
 | Climate       | Heating, pool and hot-water controls, where supported     |
 | Switch        | Writable coils, including circuit enable/disable controls |
 | Number        | Writable holding-register settings                        |
+| Select        | Writable Enum holding-register settings                   |
 
 The integration exposes the register entities supported by the selected
 model. Most are disabled by default; enable those you need on the device's

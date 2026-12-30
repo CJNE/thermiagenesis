@@ -1852,6 +1852,22 @@ SENSOR_TYPES = {
         ATTR_UNIT: None,
         ATTR_DEFAULT_ENABLED: False,
     },
+    thermiaconst.ATTR_INPUT_CURRENT_POWER_OUTPUT_HEAT_PUMP: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Current Power Output Heat Pump",
+        ATTR_UNIT: UNIT_KILOWATT,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.POWER,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_CURRENT_CONSUMED_POWER_HEAT_PUMP: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Current Consumed Power Heat Pump",
+        ATTR_UNIT: UNIT_KILOWATT,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.POWER,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
     thermiaconst.ATTR_INPUT_DISCONNECT_HOT_GAS_END_TANK: {
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Disconnect Hot Gas End Tank",

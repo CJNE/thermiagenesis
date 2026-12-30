@@ -190,6 +190,43 @@ async def test_pool_temperatures_from_raw_registers(
         assert hass.states.get(entity_id).attributes["current_temperature"] == value
 
 
+async def test_power_from_raw_registers(hass, config_entry, modbus):
+    """Heat output and consumed power are reported in kW."""
+    transport, _ = modbus
+    read = transport.read_input_registers.side_effect
+    raw_values = {157: 291, 158: 72}
+
+    def read_power(address, length):
+        values = read(address, length)
+        for register, value in raw_values.items():
+            if 0 <= (offset := register - address) < length:
+                values[offset] = value
+        return values
+
+    transport.read_input_registers.side_effect = read_power
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    expected = {
+        "current_power_output_heat_pump": 2.91,
+        "current_consumed_power_heat_pump": 0.72,
+    }
+    entity_ids = {
+        key: registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{config_entry.entry_id}_{key}"
+        )
+        for key in expected
+    }
+    for entity_id in entity_ids.values():
+        registry.async_update_entity(entity_id, disabled_by=None)
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    for key, value in expected.items():
+        state = hass.states.get(entity_ids[key])
+        assert float(state.state) == value
+        assert state.attributes["unit_of_measurement"] == "kW"
+
+
 @pytest.mark.parametrize(
     ("raw_status", "expected"),
     [

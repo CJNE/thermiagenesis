@@ -47,6 +47,10 @@ The integration exposes the register entities supported by the selected
 model. Most are disabled by default; enable those you need on the device's
 entity page.
 
+For recommended sensors, explanations of power and energy readings, and
+model-specific setup advice, start with the
+[entity setup guide in Discussions](https://github.com/CJNE/thermiagenesis/discussions/364).
+
 Gear-limit controls use the pump's reported number of available compressor
 gears as their upper bound, without needing to enable the separate gear-count
 sensor. If the count is missing or non-positive, the existing limit of 9 is

@@ -34,6 +34,7 @@ PLATFORMS = [
     Platform.CLIMATE,
     Platform.SWITCH,
     Platform.NUMBER,
+    Platform.SELECT,
 ]
 SCAN_INTERVAL = timedelta(seconds=30)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)

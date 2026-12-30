@@ -28,6 +28,7 @@ ATTR_MIN_VALUE = "min_value"
 
 KEY_STATE_ATTRIBUTES = "state_attrs"
 KEY_STATUS_VALUES = "status_values"
+ATTR_OPTIONS = "options"
 
 UNIT_RPM = "rpm"
 UNIT_KELVIN = "K"
@@ -326,6 +327,26 @@ SWITCH_TYPES = {
     },
     thermiaconst.ATTR_COIL_ENABLE_INTERNAL_BRINE_PUMP_TO_START_WHEN_COOLING_IS_ACTIVE_FOR_MIXING_VALVE_5: {
         ATTR_LABEL: "Enable Internal Brine Pump To Start When Cooling Is Active For Mixing Valve 5",
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_COIL_ENABLE_CONTINUOUS_OPERATION_MODE_FOR_CONDENSOR_PUMP: {
+        ATTR_LABEL: "Enable Continuous Operation Mode For Condenser Pump",
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_COIL_ALLOW_CURRENT_LIMITER_TO_RESTRICT_EXTERNAL_ADDITIONAL_HEATER: {
+        ATTR_LABEL: "Allow Current Limiter To Restrict External Additional Heater",
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_COIL_ALLOW_CURRENT_LIMITER_TO_RESTRICT_SECONDARY_HEAT_PUMP_UNITS: {
+        ATTR_LABEL: "Allow Current Limiter To Restrict Secondary Heat Pump Units",
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_COIL_EXTERNAL_BRINE_PUMP_CONTROL_ENABLE_DELTA_CONTROL: {
+        ATTR_LABEL: "External Brine Pump Control Enable Delta Control",
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_COIL_EXTERNAL_BRINE_PUMP_CONTROL_INTERMEDIATE_HEAT_EXCHANGER: {
+        ATTR_LABEL: "External Brine Pump Control Intermediate Heat Exchanger",
         ATTR_DEFAULT_ENABLED: False,
     },
 }
@@ -857,6 +878,76 @@ BINARY_SENSOR_TYPES = {
     },
     thermiaconst.ATTR_DINPUT_COMPRESSOR_IS_UNABLE_TO_SPEED_UP: {
         ATTR_LABEL: "Compressor Is Unable To Speed Up",
+        ATTR_CLASS: CLASS_STATE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_TAP_WATER_TOP_SENSOR_ALARM: {
+        ATTR_LABEL: "Tap Water Top Sensor Alarm",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_REFRIGERANT_SAFETY_MODULE_INTERNAL_FAILURE_1: {
+        ATTR_LABEL: "Refrigerant Safety Module Internal Failure 1",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_REFRIGERANT_SAFETY_MODULE_INTERNAL_FAILURE_2: {
+        ATTR_LABEL: "Refrigerant Safety Module Internal Failure 2",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_VENTILATION_TEST_FAILED_PRESSURE_SENSOR_TRIGGERED_BEFORE_TEST: {
+        ATTR_LABEL: "Ventilation Test Failed Pressure Sensor Triggered Before Test",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_VENTILATION_TEST_FAILED_PRESSURE_SENSOR_NOT_TRIGGERED_DURING_TEST: {
+        ATTR_LABEL: "Ventilation Test Failed Pressure Sensor Not Triggered During Test",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_REFRIGERANT_LEAKAGE_DETECTED: {
+        ATTR_LABEL: "Refrigerant Leakage Detected",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_REFRIGERANT_LEAKAGE_SENSOR_FAILURE: {
+        ATTR_LABEL: "Refrigerant Leakage Sensor Failure",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_REFRIGERANT_SAFETY_MODULE_COMMUNICATION_ERROR: {
+        ATTR_LABEL: "Refrigerant Safety Module Communication Error",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_VENTILATION_TEST_FAILED: {
+        ATTR_LABEL: "Ventilation Test Failed",
+        ATTR_CLASS: CLASS_ALARM,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_DISTRIBUTION_CIRCUIT_2_PUMP_CONTROL_SIGNAL: {
+        ATTR_LABEL: "Distribution Circuit 2 Pump Control Signal",
+        ATTR_CLASS: CLASS_STATE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_DISTRIBUTION_CIRCUIT_3_PUMP_CONTROL_SIGNAL: {
+        ATTR_LABEL: "Distribution Circuit 3 Pump Control Signal",
+        ATTR_CLASS: CLASS_STATE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_DISTRIBUTION_CIRCUIT_4_PUMP_CONTROL_SIGNAL: {
+        ATTR_LABEL: "Distribution Circuit 4 Pump Control Signal",
+        ATTR_CLASS: CLASS_STATE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_DISTRIBUTION_CIRCUIT_5_PUMP_CONTROL_SIGNAL: {
+        ATTR_LABEL: "Distribution Circuit 5 Pump Control Signal",
+        ATTR_CLASS: CLASS_STATE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_DINPUT_COMPRESSOR_ALLOWED_TO_RUN_STATUS: {
+        ATTR_LABEL: "Compressor Allowed To Run Status",
         ATTR_CLASS: CLASS_STATE,
         ATTR_DEFAULT_ENABLED: False,
     },
@@ -1849,6 +1940,84 @@ SENSOR_TYPES = {
         ATTR_UNIT: None,
         ATTR_DEFAULT_ENABLED: False,
     },
+    thermiaconst.ATTR_INPUT_CONTROL_SOFTWARE_VERSION_MAJOR: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Control Software Version Major",
+        ATTR_UNIT: None,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_INPUT_CONTROL_SOFTWARE_VERSION_MINOR: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Control Software Version Minor",
+        ATTR_UNIT: None,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_INPUT_CONTROL_SOFTWARE_VERSION_MICRO: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Control Software Version Micro",
+        ATTR_UNIT: None,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_INPUT_EXPANSION_VALVE_OPENING_DEGREE: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Expansion Valve Opening Degree",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_INVERTER_TEMPERATURE: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Inverter Temperature",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.TEMPERATURE,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_VENTILATION_TEST_STATUS: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Ventilation Test Status",
+        ATTR_UNIT: None,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_INPUT_SURPLUS_HEAT_MIXING_VALVE_POSITION: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Surplus Heat Mixing Valve Position",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_DISTRIBUTION_CIRCUIT_2_HUMIDITY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 2 Humidity",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.HUMIDITY,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_DISTRIBUTION_CIRCUIT_3_HUMIDITY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 3 Humidity",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.HUMIDITY,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_DISTRIBUTION_CIRCUIT_4_HUMIDITY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 4 Humidity",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.HUMIDITY,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_DISTRIBUTION_CIRCUIT_5_HUMIDITY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 5 Humidity",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.HUMIDITY,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
 }
 
 NUMBER_TYPES = {
@@ -2820,5 +2989,129 @@ NUMBER_TYPES = {
         ATTR_LABEL: "Seasonal Heating Temperature Outdoor Mixing Valve 5",
         ATTR_UNIT: UNIT_TEMPERATURE,
         ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_HOLDING_CONDENSER_PUMP_MINIMUM_SPEED_TAP_WATER: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Condenser Pump Minimum Speed Tap Water",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+        ATTR_MAX_VALUE: 100,
+    },
+    thermiaconst.ATTR_HOLDING_BMS_OUTDOOR_TEMPERATURE: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "BMS Outdoor Temperature",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_CLASS: SensorDeviceClass.TEMPERATURE,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+        ATTR_MIN_VALUE: -50,
+        ATTR_MAX_VALUE: 200,
+    },
+    thermiaconst.ATTR_HOLDING_MAXIMUM_PHASE_CURRENT: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Maximum Phase Current",
+        ATTR_UNIT: UNIT_AMPERE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+    },
+    thermiaconst.ATTR_HOLDING_COMPRESSOR_CURRENT_HYSTERESIS: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Compressor Current Hysteresis",
+        ATTR_UNIT: UNIT_AMPERE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+    },
+    thermiaconst.ATTR_HOLDING_EXTERNAL_BRINE_PUMP_CONTROL_DESIRED_DELTA_TEMPERATURE: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "External Brine Pump Control Desired Delta Temperature",
+        ATTR_UNIT: UNIT_KELVIN,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+    },
+    thermiaconst.ATTR_HOLDING_EXTERNAL_BRINE_PUMP_CONTROL_MINIMUM_SPEED: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "External Brine Pump Control Minimum Speed",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+        ATTR_MAX_VALUE: 100,
+    },
+    thermiaconst.ATTR_HOLDING_EXTERNAL_BRINE_PUMP_CONTROL_MAXIMUM_SPEED: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "External Brine Pump Control Maximum Speed",
+        ATTR_UNIT: PERCENTAGE,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+        ATTR_MAX_VALUE: 100,
+    },
+    thermiaconst.ATTR_HOLDING_INPUT_POWER_LIMIT_DURING_POWER_LIMITATION: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Input Power Limit During Power Limitation",
+        ATTR_UNIT: UNIT_KILOWATT,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_MIN_VALUE: 0,
+    },
+    thermiaconst.ATTR_HOLDING_DISTRIBUTION_CIRCUIT_2_DESIRED_ROOM_TEMPERATURE_SETPOINT: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 2 Desired Room Temperature Setpoint",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_HOLDING_DISTRIBUTION_CIRCUIT_3_DESIRED_ROOM_TEMPERATURE_SETPOINT: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 3 Desired Room Temperature Setpoint",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_HOLDING_DISTRIBUTION_CIRCUIT_4_DESIRED_ROOM_TEMPERATURE_SETPOINT: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 4 Desired Room Temperature Setpoint",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+    thermiaconst.ATTR_HOLDING_DISTRIBUTION_CIRCUIT_5_DESIRED_ROOM_TEMPERATURE_SETPOINT: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Distribution Circuit 5 Desired Room Temperature Setpoint",
+        ATTR_UNIT: UNIT_TEMPERATURE,
+        ATTR_DEFAULT_ENABLED: False,
+    },
+}
+
+SELECT_TYPES = {
+    thermiaconst.ATTR_HOLDING_OUTDOOR_TEMPERATURE_SOURCE: {
+        ATTR_LABEL: "Outdoor Temperature Source",
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_OPTIONS: {
+            "Built-in PT1000 sensor": 0,
+            "BMS register": 1,
+        },
+    },
+    thermiaconst.ATTR_HOLDING_DESIRED_POWER_CONSUMPTION_CONTROL_MODE: {
+        ATTR_LABEL: "Desired Power Consumption Control Mode",
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_OPTIONS: {
+            "Normal": 0,
+            "Load-Up (SG-Ready) / Power Limit (PL/LU)": 1,
+            "EVU (SG-Ready) / Load-Up (PL/LU)": 2,
+            "Boost (SG-Ready) / Power Limit (PL/LU)": 3,
+        },
+    },
+    thermiaconst.ATTR_HOLDING_SELECTED_MODE_FOR_MIXING_VALVE_1: {
+        ATTR_LABEL: "Selected Mode For Mixing Valve 1",
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_OPTIONS: {
+            "Heat": 0,
+            "Cool": 1,
+            "Auto": 2,
+        },
+    },
+    thermiaconst.ATTR_HOLDING_ENABLED_IMMERSION_HEATER: {
+        ATTR_LABEL: "Enabled Immersion Heater",
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_OPTIONS: {
+            "Disable immersion heater": 0,
+            "Internal immersion heater enabled": 2,
+        },
     },
 }
